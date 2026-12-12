@@ -24,10 +24,16 @@ jobs:
         run: |
           SUITE=${{ github.event_name == 'pull_request' && 'testng-smoke.xml' || 'testng.xml' }}
           mvn -B test -Dsuite=$SUITE -DrunMode=grid -DgridUrl=http://localhost:4444/wd/hub
+      - name: Keep regression results
+        if: always()
+        run: mkdir -p results/regression && cp target/surefire-reports/TEST-*.xml results/regression/ || true
       - name: Re-check known defects (informational, never blocks)
         if: always()
         continue-on-error: true
         run: mvn -B test -Dsuite=testng-known-defects.xml -DrunMode=grid -DgridUrl=http://localhost:4444/wd/hub
+      - name: Keep known-defect results
+        if: always()
+        run: mkdir -p results/known && cp target/surefire-reports/TEST-*.xml results/known/ || true
       - name: Build Allure report
         if: always()
         run: mvn -B allure:report
@@ -38,6 +44,32 @@ jobs:
           path: |
             target/site/allure-maven-plugin/
             target/surefire-reports/
+            results/
       - name: Stop Grid
         if: always()
         run: docker compose down
+
+  publish:
+    name: Publish test report to GitHub Pages
+    if: github.ref == 'refs/heads/main' && always()
+    needs: grid
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: selenium-reports, path: art }
+      - name: Build HTML report from JUnit results, with Allure alongside
+        run: |
+          python3 scripts/junit_report.py --out site/index.html \
+            --title "Vobb OS" \
+            --subtitle "Selenium 4 + TestNG suite for a travel-agency SaaS, run in parallel on Selenium Grid (Chrome, Firefox, Edge) in Docker." \
+            --group "Grid: Chrome · Firefox · Edge=art/results/regression/*.xml" \
+            --group "Known defects=art/results/known/*.xml" \
+            --known "passwordControlsHaveAccessibleNames" --known "passwordHintMatchesTheRulesEnforced" \
+            --link "Allure report=allure/"
+          if [ -d art/target/site/allure-maven-plugin ]; then cp -r art/target/site/allure-maven-plugin site/allure; fi
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - uses: actions/deploy-pages@v4
