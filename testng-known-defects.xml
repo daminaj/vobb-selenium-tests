@@ -1,0 +1,9 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Tests that reproduce open defects. They are expected to fail until the defect is fixed, then move back to regression. -->
+<suite name="Vobb OS - known defects">
+  <test name="Known defects">
+    <parameter name="browser" value="chrome"/>
+    <groups><run><include name="known-defect"/></run></groups>
+    <packages><package name="io.github.daminaj.vobb.tests"/></packages>
+  </test>
+</suite>

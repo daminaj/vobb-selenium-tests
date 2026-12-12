@@ -1,0 +1,20 @@
+# Selenium Grid 4: hub + Chrome, Firefox and Edge nodes. Run: docker compose up -d, then mvn test -DrunMode=grid
+services:
+  hub:
+    image: selenium/hub:4.27.0
+    ports: ["4442:4442", "4443:4443", "4444:4444"]
+  chrome:
+    image: selenium/node-chrome:4.27.0
+    shm_size: 2gb
+    depends_on: [hub]
+    environment: [SE_EVENT_BUS_HOST=hub, SE_EVENT_BUS_PUBLISH_PORT=4442, SE_EVENT_BUS_SUBSCRIBE_PORT=4443, SE_NODE_MAX_SESSIONS=4]
+  firefox:
+    image: selenium/node-firefox:4.27.0
+    shm_size: 2gb
+    depends_on: [hub]
+    environment: [SE_EVENT_BUS_HOST=hub, SE_EVENT_BUS_PUBLISH_PORT=4442, SE_EVENT_BUS_SUBSCRIBE_PORT=4443, SE_NODE_MAX_SESSIONS=4]
+  edge:
+    image: selenium/node-edge:4.27.0
+    shm_size: 2gb
+    depends_on: [hub]
+    environment: [SE_EVENT_BUS_HOST=hub, SE_EVENT_BUS_PUBLISH_PORT=4442, SE_EVENT_BUS_SUBSCRIBE_PORT=4443, SE_NODE_MAX_SESSIONS=4]

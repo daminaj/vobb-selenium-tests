@@ -1,0 +1,10 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Vobb OS - regression (single browser)" parallel="methods" thread-count="4">
+  <listeners><listener class-name="io.github.daminaj.vobb.listeners.ScreenshotOnFailure"/></listeners>
+  <test name="Regression">
+    <parameter name="browser" value="chrome"/>
+    
+    <groups><run><exclude name="known-defect"/></run></groups>
+    <packages><package name="io.github.daminaj.vobb.tests"/></packages>
+  </test>
+</suite>
